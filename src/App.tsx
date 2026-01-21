@@ -57,7 +57,7 @@ const App: React.FC = () => {
   const [bonusNumbers, setBonusNumbers] = useState<number[]>([]); // ボーナスカードの数字を保持するステート
   const [isInitialBgmPlayed, setIsInitialBgmPlayed] = useState(false); // App.tsxで管理
   const [videoKeyToLoad, setVideoKeyToLoad] = useState<string | null>(null); // MediaPlayerに渡す動画キー
-  const [currentBgmSource, setCurrentBgmSource] = useState<string>('/audio/BGM.wav'); // 現在再生中のBGMソース
+  const [currentBgmSource, setCurrentBgmSource] = useState<string>('/audio/BGM.mp3'); // 現在再生中のBGMソース
 
   // BGMの再生/一時停止を切り替えるコールバック
   const handleBgmPlayToggle = useCallback((play: boolean) => {
@@ -74,7 +74,7 @@ const App: React.FC = () => {
 
   // GAS連携とボーナスデータ設定、Media画面への遷移を行う関数
   const fetchBonusAndTransitionToMedia = useCallback(async (key: string) => { // キーを受け取る
-    setCurrentBgmSource('/audio/BGM.wav'); // 動画開始前（待機画面）はメインBGM
+    setCurrentBgmSource('/audio/BGM.mp3'); // 動画開始前（待機画面）はメインBGM
     // handleBgmPlayToggle(false); // Media画面に入る前にメインBGMを停止 (ボーナス読み込み中はBGMを止めない)
     try {
       const response = await fetch(`${GAS_URL}?action=getNextBonus`);
@@ -93,7 +93,7 @@ const App: React.FC = () => {
       console.error("App.tsx: GASからのデータ取得中にエラーが発生しました:", error);
       setCurrentScreen('initial'); // エラー時はinitialに戻る
       setVideoKeyToLoad(null); // エラー時はキーをリセット
-      setCurrentBgmSource('/audio/BGM.wav'); // エラー時はinitialに戻るのでメインBGMに戻す
+      setCurrentBgmSource('/audio/BGM.mp3'); // エラー時はinitialに戻るのでメインBGMに戻す
       handleBgmPlayToggle(true); // エラー時はinitialに戻るのでBGMを再開
     }
   }, [handleBgmPlayToggle, setBonusNumbers, setCurrentScreen, setVideoKeyToLoad, setCurrentBgmSource]); // 依存配列にsetCurrentBgmSourceを追加
@@ -113,7 +113,7 @@ const App: React.FC = () => {
           if (prevScreen === 'result') {
             handleBgmPlayToggle(true); // 結果画面を閉じたらBGM再開
             setVideoKeyToLoad(null); // 結果画面を閉じたらキーをリセット
-            setCurrentBgmSource('/audio/BGM.wav'); // initial画面に戻るため、BGMソースをメインBGMに設定
+            setCurrentBgmSource('/audio/BGM.mp3'); // initial画面に戻るため、BGMソースをメインBGMに設定
             return 'initial';
           } else {
             // handleBgmPlayToggle(false); // 結果画面を開いたらBGM一時停止 - lキー押下時もBGMを継続するためコメントアウト
@@ -137,12 +137,12 @@ const App: React.FC = () => {
     let shouldPlayBgm = false;
     if (currentScreen === 'initial') {
       // Initial画面で、かつBGMソースがメインBGMで、かつ初回操作後の場合のみBGMを再生
-      shouldPlayBgm = currentBgmSource === '/audio/BGM.wav' && isInitialBgmPlayed;
+      shouldPlayBgm = currentBgmSource === '/audio/BGM.mp3' && isInitialBgmPlayed;
     } else if (currentScreen === 'media') {
       // Media画面（待機中または動画終了後）
       // videoKeyToLoadが存在する場合（動画開始前の待機画面）はメインBGMを再生
       // videoKeyToLoadがnullの場合（動画終了後の待機画面）は結果発表BGMを再生
-      shouldPlayBgm = (videoKeyToLoad !== null && currentBgmSource === '/audio/BGM.wav') ||
+      shouldPlayBgm = (videoKeyToLoad !== null && currentBgmSource === '/audio/BGM.mp3') ||
                       (videoKeyToLoad === null && currentBgmSource === '/audio/resultBGM.mp3');
     } else if (currentScreen === 'result') {
       // 結果発表画面ではBGMを停止（ResultScreenContainerが自身のBGMを管理）
@@ -178,7 +178,7 @@ const App: React.FC = () => {
         onBgmPlayToggle={handleBgmPlayToggle}
         // ResultScreenContainerからinitialに戻る際にBGMをメインに戻す
         // ユーザーの要望により、result画面からinitialに戻る際もBGMをリセットしない
-        onResultScreenClosed={() => { /* setCurrentBgmSource('/audio/BGM.wav') */ }}
+        onResultScreenClosed={() => { /* setCurrentBgmSource('/audio/BGM.mp3') */ }}
       />
     </>
   );

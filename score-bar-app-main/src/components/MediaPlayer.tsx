@@ -147,7 +147,7 @@ const MediaPlayer: React.FC<MediaPlayerProps> = ({ onVideoEnded, currentScreen, 
     return (
         <div id="media-container" style={{ display: currentScreen === 'media' ? 'flex' : 'none' }}>
             <video id="videoPlayer" ref={videoPlayerRef} controls={false} style={{ display: (isVideoPlaying || showWaitingScreen) ? 'block' : 'none' }}></video>
-            <audio id="bgmPlayer" ref={bgmPlayerRef} src="/audio/BGM.wav" loop></audio>
+            <audio id="bgmPlayer" ref={bgmPlayerRef} src="/audio/BGM.mp3" loop></audio>
 
             {/* 各動画の待機画面 */}
             {currentVideoKey && showWaitingScreen && waitingImageSources[currentVideoKey] && (

@@ -12,8 +12,8 @@ const GraphScreen: React.FC<{
   const maxScore = Math.max(...data.map((d) => d.finalScore)); // maxScoreは最終スコアから計算
   const [bgImg] = useImage(bgImageSrc, "anonymous");
 
-  const [currentStep, setCurrentStep] = useState(0); // 0: 初期表示 (素点のみ), 1: 曲ボーナス加算, 2: 可変ボーナス加算, 3: ダンスボーナス加算, 4: 最終合計
-  const totalSteps = 4; // 素点、曲ボーナス、可変ボーナス、ダンスボーナス、最終の5段階 (0-4)
+  const [currentStep, setCurrentStep] = useState(0); // 0: 初期表示, 1: 全ボーナス加算, 2: 最終合計 (素点加算)
+  const totalSteps = 2; // 0-2の3段階
 
   const [dimensions, setDimensions] = useState({
     width: VIRTUAL_WIDTH,
@@ -94,20 +94,19 @@ const GraphScreen: React.FC<{
           {data.map((item, index) => {
             let displayedScore = 0; // 初期値を0にする
 
-            // 各ステップで加算されるボーナスを判断
-            if (currentStep >= 1 && item.songBonusAchieved) {
-                displayedScore += SONG_BONUS_SCORE; // 1回目で曲ボーナス
-            }
-            if (currentStep >= 2) { // 2回目で可変ボーナス
+            // 各ステップで加算されるスコアを判断
+            if (currentStep >= 1) { // 1回目で全てのボーナスをまとめて加算
+                if (item.songBonusAchieved) {
+                    displayedScore += SONG_BONUS_SCORE;
+                }
                 displayedScore += item.variableBonusesAchieved.filter(b => b).length * VARIABLE_BONUS_SCORE;
+                if (item.danceBonusAchieved) {
+                    displayedScore += DANCE_BONUS_SCORE;
+                }
             }
-            if (currentStep >= 3 && item.danceBonusAchieved) {
-                displayedScore += DANCE_BONUS_SCORE; // 3回目でダンスボーナス
-            }
-            if (currentStep >= 4) { // 4回目で素点 (totalStepsは4なので、currentStepが4の時に実行)
+            if (currentStep >= 2) { // 2回目で素点を加算し、最終合計を表示
                 displayedScore += item.baseScore;
             }
-            // finalScoreを表示するロジックは削除し、各ボーナスと素点の合計を表示するように変更
 
             return (
             <ScoreRow
